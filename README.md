@@ -46,7 +46,6 @@ Seasons 2017/18–2024/25 were computed from FBref data and are frozen; from
 | `notebooks/` | Exploratory notebooks (not in git) |
 | `project/` | Concept, tickets, plans, briefs, architecture docs, archive |
 | `marketing/` | LinkedIn posts, graphic scripts, visuals, videos, brand assets |
-| `experiments/` | Side experiments, e.g. the API-Football explorer |
 
 ## Run locally
 
@@ -54,6 +53,5 @@ Seasons 2017/18–2024/25 were computed from FBref data and are frozen; from
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r pipeline/requirements.txt
 pip install playwright && python -m playwright install chromium
-cp .env.example .env   # only needed for experiments/
 python pipeline/run_weekly_sofa.py          # DO_SCRAPE=false to only reprocess
 ```

@@ -24,7 +24,7 @@ is replaced by the React website.
 - `pipeline/legacy/` – Streamlit `app.py`, FBref multi-season runner, one-off generators
 - `Data/Raw/` (not in git, on the runner a symlink to `~/playerscore-data/Raw`), `Data/Processed/` (committed)
 - `frontend/` – separate repo `TwinAnalytics/playerscore-web` (React 19, Vite, Tailwind v4, Recharts) on Vercel; reads static CSVs from `public/data/`
-- `project/`, `marketing/`, `experiments/`, `notebooks/` – docs, content, side work
+- `project/`, `marketing/`, `notebooks/` – docs, content, side work
 
 ## Commands
 
