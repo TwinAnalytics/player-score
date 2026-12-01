@@ -22,6 +22,19 @@ Ausführlicher Plan: https://claude.ai/artifact/QrNeUMDxLQH5AcPUJzSW17
 4. **Nichts geht ungefragt raus.** Posts, Mails und Rechtstexte gibt Stefan frei.
 5. **Dateien verschieben und löschen** ist erlaubt (Freigabe vom 1.12.2026), wird aber im Pull Request oder Wochenbericht aufgelistet. `Data/Raw`, der Datenspeicher des Runners und `.env` bleiben unangetastet.
 
+## So nutzt du das Team
+
+Die Agenten sind als Claude-Code-Subagents in `.claude/agents/` angelegt, je mit eigenen
+Werkzeugrechten (Rex, Dara, Quinn, Nova, Cole schreiben keinen Code). Claude Code im
+Projektordner starten und den Agenten beim Namen ansprechen, z. B.:
+
+- „Rex, schreib den Wochenbrief“ oder `/wochenbrief` (montags)
+- „Dara, mach den Datenbericht“ oder `/datenbericht` (dienstags nach dem Wochenlauf)
+- „Leo, setz Ticket R12 um“ → Branch + Pull Request → „Quinn, prüf den PR“
+- „Zara, entwirf einen Post zu den Highlights aus Daras Bericht“
+
+Berichte landen in `project/reports/`, Post-Entwürfe in `marketing/posts/`.
+
 ## Stack
 
 ```
