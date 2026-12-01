@@ -109,6 +109,7 @@ jobs:
              Data/Processed/player_shots-*.csv \
              Data/Processed/player_gk_shots-*.csv \
              Data/Processed/player_heat-*.csv \
+             Data/Processed/_last_update.txt \
              /tmp/playerscore-web/public/data/
           cd /tmp/playerscore-web
           # Vercel (Hobby plan) blocks deployments whose commit author email
