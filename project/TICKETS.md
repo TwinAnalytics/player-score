@@ -832,3 +832,35 @@ Light Mode oder Design-Iteration würde einen vollständigen Rewrite erfordern s
 - **R40** — Compare-Export: deferred, niedrigere Priorität.
 - **R47** — Methodik-Seite: Content-Authoring + neue Route, deferred.
 - **R49** — Duplikat von R2 (already done).
+
+---
+
+## Team-Review 2026-12-01 (Rex, Nova, Leo, Dara, Quinn, Zara)
+
+Review doc: https://claude.ai/artifact/H4MZrb2YW4FfeKiao4LBYu. Umgesetzt auf den Branches
+`feat/review-pipeline` (dieses Repo) und `feat/review-verbesserungen` (playerscore-web).
+
+| Nr. | Ticket | Status |
+| --- | --- | --- |
+| 1 | Impressum/Datenschutz | ✅ Datenschutzerklärung ohne Kontaktdaten; kein Impressum (Stefans Entscheidung: privat, keine Einnahmen) |
+| 2 | Absturz BeeswarmChart (Hook nach return) | ✅ DONE |
+| 3 | Über-mich/Kontakt | ✅ About-Seite ohne Kontaktdaten (Stefans Entscheidung) |
+| 4 | Cookiefreies Analytics | ✅ Vercel Web Analytics eingebaut; muss im Vercel-Projekt aktiviert werden. Google Fonts lokal |
+| 5 | Meta/OG-Texte 18 Ligen | ✅ DONE |
+| 6 | Benachrichtigung bei Fehlschlag | ✅ Workflow öffnet Issue `weekly-run-failed` |
+| 7 | ESLint | ✅ 0 Fehler; 41 Warnungen (exhaustive-deps, React-Compiler-Hinweise) als Backlog |
+| 8 | localStorage absichern, leere catch | ✅ DONE |
+| 9 | Aufräumen | ✅ Home/NavBar und ungenutzte CSVs gelöscht, requirements getrennt, patchright ~=1.64. FBref-Module bleiben in src/ (legacy-Runner braucht sie) |
+| 10 | Datenprüfung vor Publish | ✅ `pipeline/validate_outputs.py` |
+| 11 | Tests + CI | ✅ pytest (23), Vitest (15), Playwright-Smoke (15), CI im Web-Repo |
+| 12 | Datenlast | ✅ Sofascore pro Saison, Rundung, Marktwerte/Squads lazy, PDF-Export lazy |
+| 13 | SEO | ✅ `/player/<slug>`, 6.025 vorgerenderte Spielerseiten, Sitemap |
+| 14 | Ligamix-Hinweis | ✅ Hinweis im Ranking bei gemischten Ligen |
+| 15 | Plan B Runner | ✅ `project/runbook-weekly-run.md` |
+| 16 | Design-Tokens | 🟡 Tokens in `index.css` angelegt, Migration bestehender CSS-Module offen |
+| 17 | Barrierefreiheit Tabellen | ✅ Tastaturbedienung klickbarer Zeilen; Kontrast-Pass offen |
+| 18 | Compare saisonübergreifend + Export | ✅ DONE; Team-Trend über Saisons offen |
+
+Fund beim Umsetzen: Der Aufräum-Branch hatte `run_multi_season_pipeline.py` nach `legacy/`
+verschoben, der Wochenlauf importierte es aber noch aus `pipeline/`. Behoben über
+`src/weekly_exports.py`, abgesichert durch `tests/test_weekly_imports.py`.

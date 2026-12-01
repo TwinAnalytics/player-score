@@ -13,6 +13,9 @@ is replaced by the React website.
 ## Layout
 
 - `pipeline/run_weekly_sofa.py` – weekly entry point (scrape → score → export)
+- `pipeline/validate_outputs.py` – checks `Data/Processed` against the last commit; blocks publishing on errors
+- `pipeline/publish_web_data.py` – copies website CSVs (rounded, Sofascore metrics split per season)
+- `pipeline/tests/` – pytest: scoring formula/bands, validation, publish, entry-point imports
 - `pipeline/src/` – active modules
   - `scraping_sofascore*.py`, `scraping_transfermarkt_values.py` – scrapers
   - `processing_sofa.py`, `pipeline_sofa.py` – season table in the FBref-era schema
@@ -20,6 +23,7 @@ is replaced by the React website.
   - `scoring.py` – shared formula `compute_score_absolute`, bands `score_band_5`
   - `league_strength.py`, `squad.py`, `multi_season.py`, `similar_players.py`
   - `export_*_frontend.py` – lean CSVs for the website
+  - `weekly_exports.py` – long/agg/squad exports + Transfermarkt step used by the weekly run
   - `scraping_fbref_*.py`, `fbref_browser.py`, `pipeline.py`, `processing.py` – FBref era, kept for reference
 - `pipeline/legacy/` – Streamlit `app.py`, FBref multi-season runner, one-off generators
 - `Data/Raw/` (not in git, on the runner a symlink to `~/playerscore-data/Raw`), `Data/Processed/` (committed)
@@ -30,10 +34,12 @@ is replaced by the React website.
 
 ```bash
 source .venv/bin/activate
-pip install -r pipeline/requirements.txt
+pip install -r pipeline/requirements.txt          # legacy tools: pipeline/legacy/requirements-legacy.txt
 python pipeline/run_weekly_sofa.py      # env: DO_SCRAPE, DO_PROCESS, SOFA_DELAY, SCRAPE_TRANSFERMARKT
+python -m pytest -q pipeline/tests
+python pipeline/validate_outputs.py
 cd pipeline && python -m src.scoring_sofa   # regenerate benchmarks
-cd frontend && npm run dev | npm run build | npm run lint
+cd frontend && npm run dev | npm run build | npm run lint | npm test | npm run test:e2e
 ```
 
 Python modules resolve the repo root with `Path(__file__).resolve().parents[2]`;
@@ -53,9 +59,11 @@ comparison and Stefan's OK.**
 ## CI/CD
 
 `.github/workflows/playerscore-weekly-current-season.yml` runs Tuesday 09:00 UTC
-on a self-hosted macOS runner: runs the weekly pipeline, writes
-`Data/Processed/_last_update.txt`, commits `Data/Processed`, then copies the
-website CSVs into `playerscore-web/public/data/` (Vercel deploys from there).
+on a self-hosted macOS runner: unit tests, the weekly pipeline, data validation,
+writes `Data/Processed/_last_update.txt`, commits `Data/Processed`, then publishes
+the website CSVs into `playerscore-web/public/data/` (Vercel deploys from there).
+A failed run opens a `weekly-run-failed` issue. Runbook: `project/runbook-weekly-run.md`.
+The website repo has its own CI (lint, unit tests, build with player-page prerender, Playwright smoke).
 
 ## Rules
 
@@ -63,3 +71,4 @@ website CSVs into `playerscore-web/public/data/` (Vercel deploys from there).
 - Never commit `.env` or keys. Secrets go in `.env` (template: `.env.example`).
 - Never delete `Data/Raw` or the runner's `~/playerscore-data`.
 - Nothing is posted or published without Stefan's approval.
+- No personal name, address or contact details on the website (Stefan's decision, Dec 2026).

@@ -176,8 +176,7 @@ def main() -> None:
         # 5. Transfermarkt market values
         if _flag("SCRAPE_TRANSFERMARKT") and not over_budget("Transfermarkt"):
             try:
-                sys.path.insert(0, str(PIPELINE_DIR))
-                from run_multi_season_pipeline import run_transfermarkt_block
+                from src.weekly_exports import run_transfermarkt_block
                 run_transfermarkt_block()
             except Exception as exc:  # noqa: BLE001
                 print(f"[WARN] Transfermarkt step failed, continuing: {exc}", flush=True)
@@ -200,8 +199,7 @@ def main() -> None:
         run_module("src.build_dob_fallback")
         run_module("src.pipeline_sofa", score_season)
 
-        sys.path.insert(0, str(PIPELINE_DIR))
-        from run_multi_season_pipeline import export_multi_season_tables
+        from src.weekly_exports import export_multi_season_tables
         export_multi_season_tables()
         run_module("src.export_sofascore_frontend")
 
