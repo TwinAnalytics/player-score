@@ -126,7 +126,7 @@ def build_profiles(player_seasons: pd.DataFrame) -> pd.DataFrame:
 
 README = """# Tableau-Datenpaket: Hertha BSC Dashboard
 
-Erzeugt von streamlit/src/export_tableau_hertha.py — bei neuen Rohdaten einfach
+Erzeugt von pipeline/src/export_tableau_hertha.py — bei neuen Rohdaten einfach
 neu laufen lassen (python -m src.export_tableau_hertha).
 
 ## Dateien & Join-Keys

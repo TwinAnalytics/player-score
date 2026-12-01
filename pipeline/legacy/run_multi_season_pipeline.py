@@ -1,4 +1,8 @@
 from __future__ import annotations
+# legacy/ liegt eine Ebene unter pipeline/: src-Paket importierbar machen
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 
 import os
 from datetime import datetime, timezone
@@ -18,7 +22,7 @@ from src.scraping_transfermarkt_values import run_pipeline as scrape_transfermar
 from src.match_transfermarkt import build_market_value_lookup
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = (PROJECT_ROOT / "Data" / "Raw" / "FBref").resolve()
 TM_RAW_DIR = (PROJECT_ROOT / "Data" / "Raw" / "Transfermarkt").resolve()
 PROCESSED_DIR = (PROJECT_ROOT / "Data" / "Processed").resolve()

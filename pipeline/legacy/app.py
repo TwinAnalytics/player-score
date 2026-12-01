@@ -1,3 +1,7 @@
+# legacy/ liegt eine Ebene unter pipeline/: src-Paket importierbar machen
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 import streamlit as st
 import pandas as pd
 import altair as alt
@@ -157,7 +161,7 @@ BAND_ORDER = [
     "Below Big-5 Level",
 ]
 
-VERSION_FILE = Path(__file__).resolve().parent.parent / "Data" / "Processed" / "_last_update.txt"
+VERSION_FILE = Path(__file__).resolve().parents[2] / "Data" / "Processed" / "_last_update.txt"
 
 def get_data_version() -> str:
     if VERSION_FILE.exists():
@@ -591,7 +595,7 @@ def load_data(version: str):
     from src.multi_season import load_all_seasons, aggregate_player_scores
     from src.squad import compute_squad_scores
 
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parents[2]
     processed_dir = root / "Data" / "Processed"
     raw_dir = root / "Data" / "Raw"
 
@@ -933,7 +937,7 @@ def render_career_pizza_chart(
         st.info("Not enough data available for a career pizza chart.")
         return None
 
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parents[2]
     raw_dir = root / "Data" / "Raw"
 
     df_features_all_list = []
@@ -2089,7 +2093,7 @@ def render_fifa_card(
 # -------------------------------------------------------------------
 @st.cache_data
 def load_feature_table_for_season(season: str) -> pd.DataFrame:
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parents[2]
     raw_dir = root / "Data" / "Raw"
 
     season_safe = season.replace("/", "-")
@@ -2117,7 +2121,7 @@ def load_squad_raw_for_season(season: str) -> pd.DataFrame:
       Data/Raw/squads_data-2017-2018.csv
       Data/Raw/squads_data-2025-2026.csv
     """
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parents[2]
     raw_dir = root / "Data" / "Raw"
 
     season_safe = season.replace("/", "-")
@@ -2353,7 +2357,7 @@ def build_career_card_row(df_player_all: pd.DataFrame, player: str) -> pd.Series
     if not seasons:
         return None
 
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parents[2]
     raw_dir = root / "Data" / "Raw"
 
     feat_rows = []

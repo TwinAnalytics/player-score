@@ -21,7 +21,7 @@ GRAY3     = "#1F2937"
 RED       = "#EF4444"
 
 # ── Output dir ───────────────────────────────────────────────────────────────
-OUT_DIR = Path(__file__).parent / "visuals" / "intensity_carousel"
+OUT_DIR = Path(__file__).resolve().parents[1] / "visuals" / "intensity_carousel"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 W, H = 10.8, 10.8   # inches @ 100 dpi → 1080x1080 px
@@ -245,8 +245,8 @@ def slide4():
 def slide5():
     import matplotlib.image as mpimg
 
-    img1_path = Path(__file__).parent / "visuals" / "Intensity_Breakdown_Frankiedejong.png"
-    img2_path = Path(__file__).parent / "visuals" / "Frenkie_2.png"
+    img1_path = Path(__file__).resolve().parents[1] / "visuals" / "Intensity_Breakdown_Frankiedejong.png"
+    img2_path = Path(__file__).resolve().parents[1] / "visuals" / "Frenkie_2.png"
 
     fig, ax = new_fig()
     add_top_accent(ax)

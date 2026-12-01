@@ -1,41 +1,28 @@
 # PlayerScore
 
-PlayerScore transforms raw FBref data into interpretable, role-aware performance
-insights — making it easy to compare players across leagues, seasons, and clubs.
+Transparent, role-aware football player scores (0–1000) for the Big-5 leagues
+and 13 further leagues, updated every week. Live at **[player-score.eu](https://player-score.eu)**.
 
-Scores are fully transparent and benchmark-driven (no ML black-box), ranging
-0–1000 with 5 qualitative tiers.
+No ML black box: every score is a weighted sum of per-90 metrics against
+published benchmarks, so every number can be traced back.
 
----
+## How it works
 
-## 📦 Data Acquisition
-- Automated scraping of Big-5 player stats (FBref) via Playwright
-- Multi-season dataset: 2017/18 – 2025/26
-- Market value data integrated from Transfermarkt (142 clubs)
-- Robust handling of missing or league-limited stats
+```
+Sofascore + Transfermarkt  (Playwright / Patchright scraping)
+  → Data/Raw/                         raw season stats, shots, heatmaps, profiles
+  → pipeline/src/processing_sofa.py   per-90 features, positions
+  → pipeline/src/scoring_sofa.py      role scores 0–1000 + bands
+  → Data/Processed/*.csv              scores, squads, market values, exports
+  → frontend (separate repo)          React site on Vercel, reads the CSVs
+```
 
----
+A GitHub Actions workflow runs every **Tuesday 09:00 UTC** on a self-hosted
+Mac, commits `Data/Processed/` and syncs the website data.
 
-## 🧠 Feature Engineering
-- Per-90 normalization for all relevant metrics
-- Minutes thresholds and data quality filters
-- Unified positional logic — players classified into:
-  - FW / Off_MF (offensive roles)
-  - MF (central midfield)
-  - DF / Def_MF (defensive roles)
+**Scores:** Offense, Midfield, Defense, Intensity and (since 2025/26) Goalkeeper.
+Formula: `Σ(weight × min(metric / benchmark, 1)) / Σweights × 1000`.
 
----
-
-## 📊 Role-Specific Scoring
-
-Each player receives up to three interpretable scores:
-- **Offensive Score** (FW, Off_MF)
-- **Midfield Score** (MF)
-- **Defensive Score** (DF, Def_MF)
-
-Score formula: `Σ(weight × min(metric / benchmark, 1.0)) / Σweights × 1000`
-
-**Tiers:**
 | Score | Band |
 |-------|------|
 | ≥ 900 | Exceptional |
@@ -44,65 +31,29 @@ Score formula: `Σ(weight × min(metric / benchmark, 1.0)) / Σweights × 1000`
 | 200–399 | Solid Squad Player |
 | < 200 | Below Big-5 Level |
 
----
+Seasons 2017/18–2024/25 were computed from FBref data and are frozen; from
+2025/26 on everything comes from Sofascore.
 
-## 🖥️ App Modes (Streamlit UI)
+## Folder overview
 
-### 👤 Player Profile
-- Per-season and career views with club crest
-- Pizza charts vs Big-5 role peers
-- Role-based scatter plots (xG vs G, xAG vs A, …)
-- Career score trend lines
-- Summary tiles: age, minutes, score, band, market value
-- **Export:** FIFA-style PNG card · Full PDF report
+| Folder | What's in it |
+|---|---|
+| `pipeline/` | Data pipeline. `run_weekly_sofa.py` is the weekly entry point, modules in `src/` |
+| `pipeline/legacy/` | FBref-era scripts and the old Streamlit app (not used by the weekly run) |
+| `Data/` | `Raw/` (not in git), `Processed/` (published CSVs), `Exports/`, `Assets/club_crests/` |
+| `frontend/` | Website, its own repo `TwinAnalytics/playerscore-web` (ignored here) |
+| `docs/` | Static project page (GitHub Pages) |
+| `notebooks/` | Exploratory notebooks (not in git) |
+| `project/` | Concept, tickets, plans, briefs, architecture docs, archive |
+| `marketing/` | LinkedIn posts, graphic scripts, visuals, videos, brand assets |
+| `experiments/` | Side experiments, e.g. the API-Football explorer |
 
-### 📋 Player Rankings
-- Filters: season, league, club, position, age, minutes
-- Top-N bar charts by primary role score
-- Score vs age beeswarm plot
-- Band distribution for filtered set
-- Click any row → opens player profile directly
+## Run locally
 
-### ⚽ Team Scores
-- Minute-weighted squad offense / midfield / defense rankings
-- League table with club crests
-- Budget efficiency scatter (squad score vs total market value)
-- Top contributors per club
-
-### 💎 Hidden Gems
-- Score-to-market-value efficiency ranking
-- Identifies undervalued players within any filtered set
-- Gem Score ranked 1–10 within selection
-
-### 🆚 Compare Players
-- Side-by-side FIFA cards for two players
-- Score comparison chart (offense / midfield / defense / overall)
-- Pizza charts side by side
-- Key metrics table
-
----
-
-## 🎨 Visual Features
-- **FIFA-style player cards** with club crest, score, band, market value, key metrics
-- **142 club crests** — all Big-5 clubs, sourced from ESPN
-- **PNG card export** — shareable player card
-- **PDF player report** — full A4 report with pizza chart and scatter plot
-
----
-
-## ⚙️ CI/CD
-Weekly GitHub Actions pipeline (self-hosted macOS runner) scrapes, processes,
-and commits updated data every Tuesday 06:00 UTC.
-
----
-
-## ❓ Why PlayerScore?
-
-Modern football recruitment needs transparent, reproducible metrics — not
-black-box models.
-
-PlayerScore is built around:
-- **Consistency** across leagues and competitions
-- **Role-aware evaluation** based on real positional behavior
-- **Reproducible scoring** using open data (FBref)
-- **Explorable analytics** for scouting, recruitment, and squad planning
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r pipeline/requirements.txt
+pip install playwright && python -m playwright install chromium
+cp .env.example .env   # only needed for experiments/
+python pipeline/run_weekly_sofa.py          # DO_SCRAPE=false to only reprocess
+```

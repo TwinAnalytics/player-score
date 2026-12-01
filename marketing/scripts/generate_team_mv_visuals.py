@@ -17,9 +17,9 @@ from matplotlib.patches import FancyBboxPatch
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-ROOT      = Path(__file__).resolve().parent.parent
+ROOT      = Path(__file__).resolve().parents[2]
 DATA_DIR  = ROOT / "Data" / "Processed"
-OUT_DIR   = Path(__file__).resolve().parent / "visuals"
+OUT_DIR   = Path(__file__).resolve().parents[1] / "visuals"
 OUT_DIR.mkdir(exist_ok=True)
 
 # ---------------------------------------------------------------------------

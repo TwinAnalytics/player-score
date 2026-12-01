@@ -1300,7 +1300,7 @@ def generate_html(slides: list[dict]) -> str:
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    out_dir = Path(__file__).parent.parent / "docs"
+    out_dir = Path(__file__).resolve().parents[2] / "docs"
     out_dir.mkdir(exist_ok=True)
     out_file = out_dir / "index.html"
 

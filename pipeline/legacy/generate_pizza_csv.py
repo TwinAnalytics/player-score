@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 RAW_GLOB = str(_ROOT / "Data" / "Raw" / "FBref" / "players_data-*.csv")
 OUT_PATH = str(_ROOT / "Data" / "Processed" / "player_pizza_all_seasons.csv")
 

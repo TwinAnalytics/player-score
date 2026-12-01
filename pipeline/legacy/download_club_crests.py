@@ -17,7 +17,7 @@ import requests
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parents[2]
 DATA_FILE = _ROOT / "Data" / "Processed" / "player_scores_all_seasons_long.csv"
 CREST_DIR = _ROOT / "Data" / "Assets" / "club_crests"
 

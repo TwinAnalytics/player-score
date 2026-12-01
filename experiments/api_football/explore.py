@@ -5,15 +5,16 @@ Free Plan: 100 Requests/Tag, alle Endpoints, alle Ligen.
 Doku: https://www.api-football.com/documentation-v3
 """
 
+import os
 import requests
 import json
 from datetime import date
 from pathlib import Path
 
 # ============================================================
-# HIER DEINEN API-KEY EINSETZEN
+# API-Key kommt aus der Umgebungsvariable API_FOOTBALL_KEY
 # ============================================================
-API_KEY = "a7ae7b0eb7664e2e01f4b55365a07326"
+API_KEY = os.environ.get("API_FOOTBALL_KEY", "")  # in .env im Projekt-Root setzen
 # ============================================================
 
 BASE_URL = "https://v3.football.api-sports.io"
@@ -171,7 +172,7 @@ def get_last_fixtures():
 # HAUPTPROGRAMM
 # ============================================================
 if __name__ == "__main__":
-    if API_KEY == "DEIN_API_KEY_HIER":
+    if not API_KEY:
         print("❌ Bitte setze deinen API-Key oben ein!")
         print("   Dashboard: https://dashboard.api-football.com → Account → My Access")
         exit(1)

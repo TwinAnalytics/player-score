@@ -24,8 +24,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-STREAMLIT_DIR = Path(__file__).resolve().parent
-ROOT = STREAMLIT_DIR.parent
+PIPELINE_DIR = Path(__file__).resolve().parent
+ROOT = PIPELINE_DIR.parent
 RAW = ROOT / "Data" / "Raw" / "Sofascore"
 PROCESSED = ROOT / "Data" / "Processed"
 
@@ -106,7 +106,7 @@ def run_module(module: str, *args: str, **extra_env) -> None:
     env = {**os.environ, **{k: str(v) for k, v in extra_env.items()}}
     print(f"\n=== {module} {extra_env or ''}", flush=True)
     subprocess.run([sys.executable, "-m", module, *args],
-                   cwd=STREAMLIT_DIR, env=env, check=True)
+                   cwd=PIPELINE_DIR, env=env, check=True)
 
 
 def run_optional(module: str, *args: str, **extra_env) -> None:
@@ -176,7 +176,7 @@ def main() -> None:
         # 5. Transfermarkt market values
         if _flag("SCRAPE_TRANSFERMARKT") and not over_budget("Transfermarkt"):
             try:
-                sys.path.insert(0, str(STREAMLIT_DIR))
+                sys.path.insert(0, str(PIPELINE_DIR))
                 from run_multi_season_pipeline import run_transfermarkt_block
                 run_transfermarkt_block()
             except Exception as exc:  # noqa: BLE001
@@ -200,7 +200,7 @@ def main() -> None:
         run_module("src.build_dob_fallback")
         run_module("src.pipeline_sofa", score_season)
 
-        sys.path.insert(0, str(STREAMLIT_DIR))
+        sys.path.insert(0, str(PIPELINE_DIR))
         from run_multi_season_pipeline import export_multi_season_tables
         export_multi_season_tables()
         run_module("src.export_sofascore_frontend")
