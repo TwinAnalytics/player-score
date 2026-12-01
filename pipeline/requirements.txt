@@ -1,0 +1,11 @@
+# Weekly Sofascore + Transfermarkt run (run_weekly_sofa.py) and its tests.
+# Legacy tools: pip install -r pipeline/legacy/requirements-legacy.txt
+pandas==2.3.3
+numpy==2.3.5
+requests==2.32.5
+beautifulsoup4==4.14.2
+lxml==6.0.2
+rapidfuzz==3.12.2
+# Cloudflare pass for Sofascore; allow fixes within the 1.x line, block a breaking 2.0
+patchright~=1.64
+pytest==8.4.2

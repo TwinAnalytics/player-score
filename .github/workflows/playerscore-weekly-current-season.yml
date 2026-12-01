@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: playerscore-current-season
@@ -63,9 +64,15 @@ jobs:
           python3 -m venv .venv
           source .venv/bin/activate
           python -m pip install --upgrade pip
-          pip install -r streamlit/requirements.txt
+          pip install -r pipeline/requirements.txt
           pip install playwright
           python -m playwright install chromium
+
+      - name: Unit tests (scoring formula, validation, entry-point imports)
+        shell: bash
+        run: |
+          source .venv/bin/activate
+          python -m pytest -q pipeline/tests
 
       - name: Run weekly Sofascore pipeline
         shell: bash
@@ -75,7 +82,16 @@ jobs:
           DO_SCRAPE: ${{ github.event_name == 'workflow_dispatch' && inputs.do_scrape == false && 'false' || 'true' }}
         run: |
           source .venv/bin/activate
-          python streamlit/run_weekly_sofa.py
+          python pipeline/run_weekly_sofa.py
+
+      # Blocks the commit and the website sync when the new data looks broken
+      # (missing files, scores outside 0..1000, leagues or frozen seasons that
+      # changed size). Last week's data then stays live.
+      - name: Validate processed data
+        shell: bash
+        run: |
+          source .venv/bin/activate
+          python pipeline/validate_outputs.py --baseline-ref HEAD
 
       - name: Write data version file
         shell: bash
@@ -101,16 +117,9 @@ jobs:
         run: |
           rm -rf /tmp/playerscore-web
           git clone --depth 1 "https://x-access-token:${WEB_REPO_TOKEN}@github.com/TwinAnalytics/playerscore-web.git" /tmp/playerscore-web
-          cp Data/Processed/player_scores_all_seasons_long.csv \
-             Data/Processed/player_scores_agg_by_player.csv \
-             Data/Processed/squad_scores_all_seasons.csv \
-             Data/Processed/player_market_values.csv \
-             Data/Processed/player_sofa_metrics.csv \
-             Data/Processed/player_shots-*.csv \
-             Data/Processed/player_gk_shots-*.csv \
-             Data/Processed/player_heat-*.csv \
-             Data/Processed/_last_update.txt \
-             /tmp/playerscore-web/public/data/
+          # rounds floats and splits the Sofascore metrics per season
+          source .venv/bin/activate
+          python pipeline/publish_web_data.py /tmp/playerscore-web/public/data
           cd /tmp/playerscore-web
           # Vercel (Hobby plan) blocks deployments whose commit author email
           # does not match a connected GitHub account. Use the account-verified
@@ -118,10 +127,27 @@ jobs:
           # matches no account and blocked every deploy since 2026-08-28.)
           git config user.name "Stefan Hofmann"
           git config user.email "stefan.hofmann.es@gmail.com"
-          git add public/data
+          git add -A public/data
           git diff --cached --quiet && echo "No data changes" && exit 0
           git commit -m "Weekly data refresh $(date -u +'%Y-%m-%d')"
           git push
+
+      # Opens (or comments on) a GitHub issue so a failed run triggers an
+      # e-mail/app notification instead of going unnoticed for a week.
+      - name: Report failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const label = 'weekly-run-failed';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `The weekly PlayerScore run failed on ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. The website keeps last week's data.\n\nLog: ${runUrl}`;
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: label });
+            if (open.data.length) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: open.data[0].number, body });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title: 'Weekly data run failed', body, labels: [label] });
+            }
 
       - name: Stop keep-awake
         if: always()

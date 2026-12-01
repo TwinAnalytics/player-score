@@ -22,8 +22,19 @@ Data/Raw/
 
 # Marketing / LinkedIn Posts visuals
 marketing/visuals/
+marketing/video/
 # Lokale Daten-Exporte (Tableau etc.)
 Data/Exports/
 
 # Frontend ist eigenes Repo (playerscore-web)
 frontend/
+
+# Secrets (nur .env.example wird eingecheckt)
+.env
+!.env.example
+
+# Node (Root-Hilfsskripte)
+node_modules/
+
+# Lokale Claude-Einstellungen
+.claude/settings.local.json
