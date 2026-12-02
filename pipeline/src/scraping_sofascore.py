@@ -187,16 +187,49 @@ class SofascoreClient:
             # No system Chrome installed - fall back to bundled Chromium.
             self._ctx = self._pw.chromium.launch_persistent_context(**kwargs)
         self._page = self._ctx.pages[0] if self._ctx.pages else self._ctx.new_page()
+        hidden = self._hide_window()
         self._page.goto("https://www.sofascore.com/", wait_until="domcontentloaded", timeout=60000)
-        self._wait_for_cloudflare()
+        if not self._wait_for_cloudflare() and hidden:
+            # Challenge not passed while minimized: show the window and retry.
+            print("    Cloudflare challenge pending - showing the browser window")
+            self._set_window_state("normal")
+            self._wait_for_cloudflare()
         self._page.wait_for_timeout(2500)
 
-    def _wait_for_cloudflare(self, max_wait_s: int = 45) -> None:
-        """Block until the Cloudflare interstitial ('Just a moment...') is gone."""
+    def _set_window_state(self, state: str) -> bool:
+        """Set the Chrome window state ('minimized' / 'normal') via CDP."""
+        try:
+            cdp = self._ctx.new_cdp_session(self._page)
+            window_id = cdp.send("Browser.getWindowForTarget")["windowId"]
+            cdp.send("Browser.setWindowBounds",
+                     {"windowId": window_id, "bounds": {"windowState": state}})
+            return True
+        except Exception as exc:
+            print(f"    [SOFA WARN] could not set window state {state!r}: {exc}")
+            return False
+
+    def _hide_window(self) -> bool:
+        """Keep the headed browser out of the way on the runner Mac.
+
+        Sofascore blocks headless browsers, so the window has to exist.
+        macOS does not allow a window fully off-screen (it keeps a strip
+        visible), so the window is minimized into the Dock instead. The page
+        keeps running normally there (background throttling is disabled).
+        SOFA_WINDOW=normal keeps the window visible, e.g. for debugging.
+        """
+        if os.getenv("SOFA_WINDOW", "minimized").lower() == "normal":
+            return False
+        return self._set_window_state("minimized")
+
+    def _wait_for_cloudflare(self, max_wait_s: int = 45) -> bool:
+        """Block until the Cloudflare interstitial ('Just a moment...') is gone.
+
+        Returns True once the page is through, False on timeout."""
         waited = 0
         while waited < max_wait_s and "moment" in (self._page.title() or "").lower():
             self._page.wait_for_timeout(3000)
             waited += 3
+        return "moment" not in (self._page.title() or "").lower()
 
     def get_json(self, url: str, retries: int = 4) -> dict | None:
         # Recycle the browser page periodically on very long runs

@@ -13,13 +13,44 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: read
 
+# Queue instead of cancel: a late scheduled run must not kill a manual run
+# that is already scraping. The guard below then skips the queued one.
 concurrency:
   group: playerscore-current-season
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  # GitHub fires scheduled runs late (hours, once almost a day). Skip a
+  # scheduled run when a run already succeeded this week (since Monday
+  # 00:00 UTC), e.g. a manual one. Manual runs (workflow_dispatch) always run.
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          monday=$(date -u -d "$(( $(date -u +%u) - 1 )) days ago" +%Y-%m-%d)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/playerscore-weekly-current-season.yml/runs?status=success&created=%3E%3D${monday}" --jq '.total_count')
+          echo "successful runs since ${monday}: ${n}"
+          if [ "${n}" -gt 0 ]; then
+            echo "::notice::Already ran successfully this week - skipping scheduled run"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
   run-pipeline:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
     runs-on: [self-hosted, macOS, X64, playerscore]
     timeout-minutes: 300
     env:
