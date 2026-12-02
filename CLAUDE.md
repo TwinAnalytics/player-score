@@ -59,7 +59,8 @@ comparison and Stefan's OK.**
 ## CI/CD
 
 `.github/workflows/playerscore-weekly-current-season.yml` runs Tuesday 09:00 UTC
-on a self-hosted macOS runner: unit tests, the weekly pipeline, data validation,
+on a self-hosted macOS runner (a late scheduled run is skipped if a run
+already succeeded that week; Chrome opens minimized, `SOFA_WINDOW=normal` shows it): unit tests, the weekly pipeline, data validation,
 writes `Data/Processed/_last_update.txt`, commits `Data/Processed`, then publishes
 the website CSVs into `playerscore-web/public/data/` (Vercel deploys from there).
 A failed run opens a `weekly-run-failed` issue. Runbook: `project/runbook-weekly-run.md`.
