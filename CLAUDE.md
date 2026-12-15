@@ -23,6 +23,7 @@ is replaced by the React website.
   - `scoring.py` – shared formula `compute_score_absolute`, bands `score_band_5`
   - `league_strength.py`, `squad.py`, `multi_season.py`, `similar_players.py`
   - `export_*_frontend.py` – lean CSVs for the website
+  - `db_sync.py` – loads `Data/Processed` into Supabase Postgres, one table per CSV (`SUPABASE_DB_URL`)
   - `weekly_exports.py` – long/agg/squad exports + Transfermarkt step used by the weekly run
   - `scraping_fbref_*.py`, `fbref_browser.py`, `pipeline.py`, `processing.py` – FBref era, kept for reference
 - `pipeline/legacy/` – Streamlit `app.py`, FBref multi-season runner, one-off generators
@@ -38,6 +39,7 @@ pip install -r pipeline/requirements.txt          # legacy tools: pipeline/legac
 python pipeline/run_weekly_sofa.py      # env: DO_SCRAPE, DO_PROCESS, SOFA_DELAY, SCRAPE_TRANSFERMARKT
 python -m pytest -q pipeline/tests
 python pipeline/validate_outputs.py
+python pipeline/src/db_sync.py --dry-run   # or no flag (load), --export-tableau (CSV to Drive)
 cd pipeline && python -m src.scoring_sofa   # regenerate benchmarks
 cd frontend && npm run dev | npm run build | npm run lint | npm test | npm run test:e2e
 ```

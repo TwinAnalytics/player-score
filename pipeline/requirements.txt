@@ -8,4 +8,7 @@ lxml==6.0.2
 rapidfuzz==3.12.2
 # Cloudflare pass for Sofascore; allow fixes within the 1.x line, block a breaking 2.0
 patchright~=1.64
+# Supabase sync (src/db_sync.py)
+psycopg[binary]>=3.2,<4
+python-dotenv>=1.0,<2
 pytest==8.4.2

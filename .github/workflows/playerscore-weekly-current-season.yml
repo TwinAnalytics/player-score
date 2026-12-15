@@ -163,6 +163,21 @@ jobs:
           git commit -m "Weekly data refresh $(date -u +'%Y-%m-%d')"
           git push
 
+      # Runs after validation and the website sync, so bad data never reaches
+      # the database and a database problem never blocks the website.
+      # Needs a repo secret SUPABASE_DB_URL; without it this step does nothing.
+      - name: Sync database (Supabase)
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::notice::SUPABASE_DB_URL is not set - skipping database sync"
+            exit 0
+          fi
+          source .venv/bin/activate
+          python pipeline/src/db_sync.py
+
       # Opens (or comments on) a GitHub issue so a failed run triggers an
       # e-mail/app notification instead of going unnoticed for a week.
       - name: Report failure
