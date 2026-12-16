@@ -37,6 +37,10 @@ TABLEAU_TABLES = (
     "big5_table_all_seasons",
 )
 
+# read-only login for Looker Studio, created once with pipeline/sql/looker_readonly.sql
+READER_ROLE = "looker_readonly"
+READER_POLICY = f"{READER_ROLE}_select"
+
 INT_RE = re.compile(r"-?(0|[1-9]\d{0,17})")
 FLOAT_RE = re.compile(r"-?\d+(\.\d*)?([eE][+-]?\d+)?|-?\.\d+([eE][+-]?\d+)?")
 LEADING_ZERO_RE = re.compile(r"-?0\d")
@@ -193,6 +197,24 @@ def ensure_log_table(conn) -> None:
         conn.execute(f"ALTER TABLE public.{LOG_TABLE} ENABLE ROW LEVEL SECURITY")
 
 
+def grant_reader(conn, name: str) -> None:
+    """Let the read-only role see a dashboard table; a re-created table has lost its grants."""
+    from psycopg import sql
+
+    if name not in TABLEAU_TABLES:
+        return
+    if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (READER_ROLE,)).fetchone():
+        return
+    ids = {"t": sql.Identifier("public", name), "r": sql.Identifier(READER_ROLE),
+           "p": sql.Identifier(READER_POLICY)}
+    for stmt in (
+        "GRANT SELECT ON {t} TO {r}",
+        "DROP POLICY IF EXISTS {p} ON {t}",
+        "CREATE POLICY {p} ON {t} FOR SELECT TO {r} USING (true)",
+    ):
+        conn.execute(sql.SQL(stmt).format(**ids))
+
+
 def replace_table(conn, table: Table) -> None:
     """Replace one table and log it, all in one transaction."""
     from psycopg import sql
@@ -214,8 +236,9 @@ def replace_table(conn, table: Table) -> None:
                 sql.SQL("{} {}").format(sql.Identifier(c), sql.SQL(k)) for c, k in table.columns
             )
             conn.execute(sql.SQL("CREATE TABLE {} ({})").format(target, cols))
-        # no policies: the table is closed for the public API keys
+        # no policies for the public API keys; only the read-only role may get one
         conn.execute(sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(target))
+        grant_reader(conn, table.name)
         names = sql.SQL(", ").join(sql.Identifier(c) for c, _ in table.columns)
         copy_sql = sql.SQL(
             "COPY {} ({}) FROM STDIN WITH (FORMAT csv, HEADER true, ENCODING 'UTF8', FORCE_NULL ({}))"
