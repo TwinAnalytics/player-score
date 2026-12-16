@@ -1,3 +1,5 @@
+import re
+
 import dotenv
 import pytest
 
@@ -76,3 +78,36 @@ def test_dry_run_needs_no_connection(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(db_sync, "connect", lambda: pytest.fail("connected"))
     assert db_sync.main(["--dry-run"]) == 0
     assert "1 Tabellen, 1 Zeilen" in capsys.readouterr().out
+
+
+def test_looker_sql_covers_the_same_tables():
+    text = (db_sync.ROOT / "pipeline" / "sql" / "looker_readonly.sql").read_text(encoding="utf-8")
+    array = text.split("ARRAY[")[1].split("]")[0]
+    assert tuple(re.findall(r"'(\w+)'", array)) == db_sync.TABLEAU_TABLES
+    assert f"CREATE ROLE {db_sync.READER_ROLE} " in text
+    assert f"CREATE POLICY {db_sync.READER_POLICY} " in text
+
+
+class FakeConn:
+    def __init__(self, role_exists):
+        self.role_exists = role_exists
+        self.statements = []
+
+    def execute(self, query, params=None):
+        self.statements.append(query if isinstance(query, str) else query.as_string(None))
+        return self
+
+    def fetchone(self):
+        return (1,) if self.role_exists else None
+
+
+@pytest.mark.parametrize("table, role_exists, grants", [
+    ("player_sofa_metrics", True, 1),
+    ("player_sofa_metrics", False, 0),
+    ("sync_log", True, 0),
+])
+def test_grant_reader(table, role_exists, grants):
+    conn = FakeConn(role_exists)
+    db_sync.grant_reader(conn, table)
+    assert sum(s.startswith("GRANT SELECT") for s in conn.statements) == grants
+    assert sum(s.startswith("CREATE POLICY") for s in conn.statements) == grants
