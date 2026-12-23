@@ -98,6 +98,9 @@ jobs:
           pip install -r pipeline/requirements.txt
           pip install playwright
           python -m playwright install chromium
+          # the Sofascore scraper drives patchright, which pins its own
+          # browser build; install it so a patchright update can't break the run
+          python -m patchright install chromium
 
       - name: Unit tests (scoring formula, validation, entry-point imports)
         shell: bash
